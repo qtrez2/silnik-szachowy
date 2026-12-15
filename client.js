@@ -1,0 +1,876 @@
+function BezierFabric(cp1x, cp1y, cp2x, cp2y, x, y){
+    
+    this.cp1x = cp1x;
+    this.cp1y = cp1y;
+    this.cp2x = cp2x;
+    this.cp2y = cp2y;
+    this.x = x;
+    this.y = y;
+    
+}
+
+function ArcFabric(rx, ry, x_axis_rotation, large_arc_flag, sweep_flag, x, y){
+ 
+    this.rx = rx;
+    this.ry = ry;
+    this.x_axis_rotation = x_axis_rotation;
+    this.large_arc_flag = large_arc_flag;
+    this.sweep_flag = sweep_flag;
+    this.x = x;
+    this.y = y;
+    
+}
+
+function isarg(ch){
+
+    if( (ch.charCodeAt(0) >= '0'.charCodeAt(0) && ch.charCodeAt(0) <= '9'.charCodeAt(0)) || ch=='.' || ch=='-'){
+
+        return true;
+    }
+
+    return false;
+}
+
+function iscmd(ch){
+    
+    if(ch == 'C'){
+        return 'C';
+    }
+    if(ch == 'c'){
+        return 'c';
+    }
+    if(ch == 'A'){
+        return 'A';
+    }
+    if(ch == 'a'){
+        return 'a';
+    }
+    if(ch == 'M'){
+        return 'M';
+    }    
+    if(ch == 'm'){
+        return 'm';
+    }
+    if(ch == 'L'){
+        return 'L';
+    }
+    if(ch == 'l'){
+        return 'l';
+    }
+    if(ch == 'H'){
+        return 'H';
+    }
+    if(ch == 'h'){
+        return 'h';
+    }
+    if(ch == 'V'){
+        return 'V';
+    }
+    if(ch == 'v'){
+        return 'v';
+    }
+    if(ch == 'Z'){
+        return 'Z';
+    }
+    if(ch=='z'){
+        return 'z';
+    }
+
+    return false;
+
+}
+
+function azchar(ch){
+
+    if(( ch.charCodeAt(0) >= 'a'.charCodeAt(0) && ch.charCodeAt(0) <= 'z'.charCodeAt(0) ) || ( ch.charCodeAt(0) >= 'A'.charCodeAt(0) && ch.charCodeAt(0) <= 'Z'.charCodeAt(0) ) ){
+        return true;
+    }
+
+    return false;
+}
+
+function parse_d(str){
+
+    let i = 0;
+    let cmd = '';
+
+    let cpx = 0;
+    let cpy = 0;
+
+    let ix = 0;
+    let iy =0;
+
+    let points = [];
+
+    while(true){
+
+        let curcmd = iscmd(str[i]);
+
+        if(curcmd!=false){
+            cmd = curcmd; // zapisuje znak komendy który jest widoczny w następnej iteracji
+                          // jeśli kolejny znak również jest komendy to nadpisuje
+
+            if(cmd=='Z' || cmd == 'z'){
+
+                cpx = ix;
+                cpy = iy;
+                
+                points[points.length-1].push({x: cpx, y: cpy})
+
+            }
+
+            i++;
+            continue;
+        }
+
+        // kursor znajduje się teraz za znakiem komendy
+
+        let args = [];
+
+        while(true){
+
+            if(i==str.length || iscmd(str[i])!=false){
+                break;
+            }
+
+            let arg = "";
+            
+            while(true){
+
+                if(i==str.length){
+                    break;
+                }
+
+                if( !(str[i]=='-' && arg.length>0) && isarg(str[i])){
+                    arg+=str[i];
+                    i++;
+                }
+                else{
+                    break;
+                }
+            }
+
+            if(arg.length>0){
+                // skończył przetwarzać argument, kursor znajduje się za nim
+                args.push(parseFloat(arg));
+            }
+            else{
+                i++;
+            }
+
+            //zakończył przetwarzanie argumentu, kursor znajduje się teraz na pierwszej pozycji za argumentem
+        }
+
+        //kursor wskazuje na znak nowej komendy
+        
+        if(cmd=='C'){
+            
+            points[points.length-1].push( new BezierFabric(args[0], args[1], args[2], args[3], args[4], args[5]) );
+            
+            cpx = args[4];
+            cpy = args[5];
+            
+            for(let i = 6; i<args.length; i+= 6){
+                
+                points[points.length-1].push( new BezierFabric(args[i+0], args[i+1], args[i+2], args[i+3], args[i+4], args[i+5]) );
+                
+                cpx = args[i+4];
+                cpy = args[i+5];
+            }
+            
+        }
+        
+        if(cmd=='c'){
+            
+            points[points.length-1].push( new BezierFabric(cpx+args[0], cpy+args[1], cpx+args[2], cpy+args[3], cpx+args[4], cpy+args[5]) );
+            
+            cpx = cpx+args[4];
+            cpy = cpy+args[5];
+            
+            for(let i = 6; i<args.length; i+= 6){
+                
+                points[points.length-1].push( new BezierFabric(cpx+args[i], cpy+args[i+1], cpx+args[i+2], cpy+args[i+3], cpx+args[i+4], cpy+args[i+5]) );
+                
+                cpx = cpx+args[i+4];
+                cpy = cpy+args[i+5];
+            
+            }
+            
+        }
+        
+        if(cmd=='A'){
+        
+            points[points.length-1].push( new ArcFabric(args[0], args[1], args[2], args[3], args[4], args[5], args[6]) );
+            
+            cpx = args[5];
+            cpy = args[6];
+            
+        }
+        
+        if(cmd=='a'){
+            
+            points[points.length-1].push( new ArcFabric(args[0], args[1], args[2], args[3], args[4], cpx+args[5], cpy+args[6]) );
+            
+            cpx = cpx + args[5];
+            cpy = cpy + args[6];
+            
+        }
+        
+        if(cmd=='M'){
+
+            points.push([]);
+
+            cpx = args[0];
+            cpy = args[1];
+            ix = args[0];
+            iy = args[1];
+
+            points[points.length-1].push({x: cpx, y: cpy})
+
+            for(let i=2;i<args.length;i+=2){
+                cpx = args[i];
+                cpy = args[i+1];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+        }
+
+        if(cmd=='m'){
+
+            let init = false;
+            if(points.length==0){
+                init = true;
+            }
+
+            points.push([]);
+
+            if(init==false){
+
+                cpx = cpx + args[0];
+                cpy = cpy + args[1];
+
+                ix = cpx + args[0];
+                iy = cpy + args[1];
+
+            }
+            if(init == true){
+
+                cpx = args[0];
+                cpy = args[1];
+
+                ix = cpx;
+                iy = cpy;
+            }
+
+            points[points.length-1].push({x: cpx, y: cpy})
+
+            for(let i=2;i<args.length;i+=2){
+                cpx = cpx + args[i];
+                cpy = cpy + args[i+1];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+
+        }
+
+        if(cmd=='L'){
+
+            cpx = args[0];
+            cpy = args[1];
+            
+            points[points.length-1].push({x: cpx, y: cpy})
+
+            for(let i=2;i<args.length;i+=2){
+                cpx = args[i];
+                cpy = args[i+1];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+        }
+
+        if(cmd=='l'){
+
+            cpx = cpx + args[0];
+            cpy = cpy + args[1];
+
+            points[points.length-1].push({x: cpx, y: cpy})
+
+            for(let i=2;i<args.length;i+=2){
+                cpx = cpx + args[i];
+                cpy = cpy + args[i+1];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+        }
+
+        if(cmd=='H'){
+
+            cpx = args[0];
+
+            points[points.length-1].push({x: cpx, y: cpy});
+
+            for(let i=2;i<args.length;i++){
+                cpx = args[i];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+        }
+
+        if(cmd=='h'){
+            
+            cpx = cpx + args[0];
+            points[points.length-1].push({x: cpx, y: cpy});
+
+            for(let i=2;i<args.length;i++){
+                cpx = cpx + args[i];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+
+        }
+
+        if(cmd=='V'){
+
+            cpy = args[0];
+
+            points[points.length-1].push({x: cpx, y: cpy});
+
+            for(let i=2;i<args.length;i++){
+                cpy = args[i];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+        }
+
+        if(cmd=='v'){
+
+            cpy = cpy + args[0];
+            points[points.length-1].push({x: cpx, y: cpy});
+
+            for(let i=2;i<args.length;i++){
+                cpy = cpy + args[i];
+                points[points.length-1].push({x: cpx, y: cpy});
+            }
+
+        }
+
+        if(i==str.length){
+            break;
+        }
+
+    }
+
+    return points;
+}
+
+let ctx;
+function drawpoints(points, vec){
+
+    ctx.beginPath();
+
+    for(let i=0;i<points.length;i++){
+
+        for(let j=0;j<points[i].length;j++){
+            
+            if(points[i][j] instanceof BezierFabric){
+            
+                ctx.bezierCurveTo(points[i][j].cp1x+vec.x, points[i][j].cp1y+vec.y, points[i][j].cp2x+vec.x, points[i][j].cp2y+vec.y, points[i][j].x+vec.x, points[i][j].y+vec.y);
+                
+            }
+            
+            if(points[i][j] instanceof ArcFabric){
+            
+                
+                
+            }
+            
+            else{
+            
+                if(j==0){
+                    ctx.moveTo(points[i][j].x+vec.x, points[i][j].y+vec.y);
+                }
+                else{
+                    ctx.lineTo(points[i][j].x+vec.x, points[i][j].y+vec.y);
+                }
+            
+            }
+
+        }
+
+    }
+
+    ctx.stroke();
+
+}
+
+function Node(parent){
+    this.parent = parent;
+    this.childs = [];
+}
+
+let i = 0;
+
+function parseNode(str, parent){
+
+    let curNode = new Node(parent);
+
+    let tagName = "";
+
+    while(true){
+
+        if(str[i]=='<'){
+            i++;
+            break;
+        }
+
+        i++;
+    }
+
+    while(true){
+
+        if(azchar(str[i])==false){
+            break;
+        }
+
+        tagName += str[i];
+
+        i++;
+    }
+
+    curNode.tagName = tagName;
+    
+    let attributes = [];
+
+    while(true){
+
+        if(azchar(str[i]) == true){
+
+            let keyName = "";
+
+            while(true){
+
+                if(str[i]=='='){
+                    break;
+                }
+
+                keyName +=str[i];
+
+                i++;
+            }
+
+            i+=2;
+
+            let valName = "";
+
+            while(true){
+
+                if(str[i]=='"'){
+                    break;
+                }
+
+                valName += str[i];
+                i++;
+            }
+
+            attributes.push({
+                k: keyName,
+                v: valName
+            })
+        }
+
+        if((str[i]=='/' && str[i+1]=='>')){
+            break;
+        }
+
+        if(str[i]=='>'){
+            break;
+        }
+
+        i++;
+    }
+
+    curNode.attributes = attributes;
+
+    if((str[i]=='/' && str[i+1]=='>')){
+        return curNode;
+    }
+
+    while(true){
+
+        if(str[i]=='<' && str[i+1]=='/'){
+            return curNode;    
+        }
+        else if(str[i]=='<'){
+            let child = parseNode(str,curNode);
+            curNode.childs.push(child);
+        }
+
+        i++;
+    }
+
+    return curNode;
+}
+
+
+function parseXML(str){
+
+    let currentNode = new Node(null);
+    
+    return parseNode(str,i,currentNode)
+
+}
+
+function lookupSVG(root, tagname, key, val){
+
+    let i = 0;
+    let que = [];
+
+    que.push(root);
+
+    while(i<que.length){
+
+        if(que[i].tagName==tagname){
+
+            for(let k=0; k<que[i].attributes.length;k++){
+
+                if(que[i].attributes[k].k == key && que[i].attributes[k].v == val){
+                    return que[i];
+                }
+
+            }
+
+        }
+
+        for(let j=0;j<que[i].childs.length;j++){
+
+            que.push(que[i].childs[j])
+
+        }
+
+        i++;
+
+    }
+
+    return null;
+}
+
+let SVGNode = null;
+
+function drawElement(element, vec={x: 0, y: 0}){
+    
+    for(let i=0;i<element.layerNode.childs.length;i++){
+        
+        if(element.layerNode.childs[i].tagName=="path"){
+            
+            for(let j=0;j<element.layerNode.childs[i].attributes.length;j++){
+            
+                if(element.layerNode.childs[i].attributes[j].k == "d"){
+                    let points = parse_d(element.layerNode.childs[i].attributes[j].v);
+                    drawpoints(points, {x: -element.ptcenter.x + element.posx + vec.x, y: -element.ptcenter.y + element.posy + vec.y});
+                }
+                
+            }
+            
+        }
+        
+    }
+    
+}
+
+function resolvecenter(element){
+
+    let g = element.layerNode;
+    let ptcenternode = null;
+    
+    for(let i=0;i<g.childs.length;i++){
+
+        if(g.childs[i].tagName=="circle"){
+
+            for(let j=0;j<g.childs[i].attributes.length;j++){
+
+                if(g.childs[i].attributes[j].k == 'ptcenter' && g.childs[i].attributes[j].v == 'true'){
+
+                    ptcenternode = g.childs[i];                
+
+                }
+
+            }
+
+        }
+
+    }
+    
+    let x,y;
+
+    for(let i=0;i<ptcenternode.attributes.length;i++){
+
+        if(ptcenternode.attributes[i].k == 'cx'){
+            x = parseFloat(ptcenternode.attributes[i].v);
+        }
+        
+        if(ptcenternode.attributes[i].k == 'cy'){
+            y = parseFloat(ptcenternode.attributes[i].v);
+        }
+    }
+    
+    return {x,y};
+}
+
+function Pawn(){
+    
+    this.layerNode = lookupSVG(SVGNode,"g","id", "pawn");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 100;
+    this.posy = 100;
+    
+    this.draw = function(){
+        
+        drawElement(this);
+        
+    }
+    
+}
+
+function Rock(){
+    
+    this.layerNode = lookupSVG(SVGNode,"g","id","rock");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 0;
+    this.posy = 0;
+    
+    this.draw = function(){
+    
+        drawElement(this);
+        
+    }
+    
+}
+
+function Knight(){
+    
+    this.layerNode = lookupSVG(SVGNode, "g", "id", "knight");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 0;
+    this.posy = 0;
+    
+    this.draw = function(){
+        
+        drawElement(this);
+        
+    }
+    
+}
+
+function Bioshop(){
+
+    this.layerNode = lookupSVG(SVGNode, "g", "id", "bioshop");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 0;
+    this.posy = 0;
+    
+    this.draw = function(){
+        drawElement(this);
+    }
+    
+}
+
+function King(){
+    
+    this.layerNode = lookupSVG(SVGNode, "g", "id", "king");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 0;
+    this.posy = 0;
+    
+    this.draw = function(){
+        drawElement(this);
+    }
+    
+}
+
+function Queen(){
+    
+    this.layerNode = lookupSVG(SVGNode, "g", "id", "queen");
+    this.ptcenter = resolvecenter(this);
+    
+    this.posx = 0;
+    this.posy = 0;
+    
+    this.draw = function(){
+        drawElement(this);
+    }
+
+}
+
+let pawn1;
+let rock1;
+let knight1;
+let bioshop1;
+let king1;
+let queen1;
+
+let figures = [];
+
+
+function genBoard(){
+
+    const canvas = document.querySelector("#canvas");
+    ctx = canvas.getContext("2d");
+    
+    ctx.clearRect(0,0,400,400);
+    
+    fetch("/rysunek.svg")
+    .then((response)=>{
+        
+        return response.text();
+    })
+    .then((content)=>{
+        
+        SVGNode = parseXML(content);
+        
+    })
+    .then(()=>{
+        
+        pawn1 = new Pawn();
+        rock1 = new Rock();
+        knight1 = new Knight();
+        bioshop1 = new Bioshop();
+        king1 = new King();
+        queen1 = new Queen();
+        
+        figures.push(pawn1);
+        figures.push(rock1);
+        figures.push(knight1);
+        figures.push(bioshop1);
+        figures.push(king1);
+        figures.push(queen1);
+        
+        pawn1.draw();
+        rock1.draw();
+        knight1.draw();
+        bioshop1.draw();
+        king1.draw();
+        queen1.draw();
+    })
+    
+    let points = parse_d("M 24.9375 60.1667C 24.9375 53.0302 31.6667 53.8333 32.4475 42.75L 30.0833 42.75L 30.0833 41.1667L 33.6406 41.1667C 34.3703 37.9648 35.2292 33.8736 35.2292 28.5L 29.2917 28.5L 34.6833 25.8149C 33.3325 24.8043 32.4583 23.1917 32.4583 21.375C 32.4583 18.3144 34.9394 15.8333 38 15.8333C 41.0606 15.8333 43.5417 18.3144 43.5417 21.375C 43.5417 23.1917 42.6674 24.8043 41.3167 25.8149L 46.7083 28.5L 40.7708 28.5C 40.7708 33.8736 41.5941 37.9648 42.2676 41.1667L 45.9167 41.1667L 45.9167 42.75L 43.4298 42.75C 44.3333 53.8333 51.0625 53.0302 51.0625 60.1667L 24.9375 60.1667Z");
+    
+    
+    
+    console.log(points);
+    
+}
+
+let figureFloating = null;
+let isfloating = false;
+let vecfloat = {
+    x: 0,
+    y: 0
+}
+
+function redraw(){
+    
+    ctx.clearRect(0,0,400,400);
+    
+    for(let i=0;i<figures.length;i++){
+        
+        drawElement(figures[i]);
+        
+    }
+
+}
+
+window.onload = function(){
+    
+    document.addEventListener("mousemove", (ev)=>{
+    
+        var rect = ev.target.getBoundingClientRect();
+        var x_ = ev.clientX - rect.left;
+        var y_ = ev.clientY - rect.top; 
+        
+        if(isfloating){
+            
+            ctx.clearRect(0,0,400,400);
+            
+            for(let i=0;i<figures.length;i++){
+                
+                if(figures[i] != figureFloating){
+                    drawElement(figures[i]);
+                }
+                else{
+                 
+                    drawElement(figures[i], {
+                        x: x_ - vecfloat.x,
+                        y: y_ - vecfloat.y
+                    });
+                    
+                    
+                    
+                }
+                
+            }
+            
+        }
+        
+    })    ;
+    
+    document.addEventListener("mousedown", (ev)=>{
+        
+        var rect = ev.target.getBoundingClientRect();
+        var x_ = ev.clientX - rect.left;
+        var y_ = ev.clientY - rect.top; 
+        
+        let figureSelected = null;
+        let mindist = 0;
+        
+        for(let i=0;i<figures.length;i++){
+        
+            let dist = (x_ - figures[i].posx) * (x_ - figures[i].posx) + (y_ - figures[i].posy) * (y_ - figures[i].posy);
+            dist = Math.sqrt(dist);
+            
+            if(figureSelected==null || dist<mindist){
+                figureSelected = figures[i];
+                mindist = dist;
+            }
+            
+        }
+        
+        if(figureSelected!=null){
+            figureFloating = figureSelected;
+            isfloating = true;
+            
+            vecfloat.x = x_;
+            vecfloat.y = y_;
+            
+        }
+        
+    })
+    
+    document.addEventListener("mouseup", (ev)=>{
+        
+        if(isfloating==true){
+        
+            var rect = ev.target.getBoundingClientRect();
+            var x_ = ev.clientX - rect.left;
+            var y_ = ev.clientY - rect.top; 
+            
+            
+            
+            figureFloating.posx += x_ - vecfloat.x;
+            figureFloating.posy += y_ - vecfloat.y;
+            
+            isfloating = false;
+            figureFloating = null;
+            
+        }
+        
+    })
+    
+    document.getElementById("header").innerText = "Silnik szachowy";
+    
+    genBoard();
+    
+}
