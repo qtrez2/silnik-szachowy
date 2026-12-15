@@ -713,6 +713,14 @@ let king1;
 let queen1;
 
 let figures = [];
+let boardFields = [];
+
+function BoardField(xpos, ypos){
+    
+    this.xpos = xpos;
+    this.ypos = ypos;
+    
+}
 
 function drawBoard(){
     
@@ -743,6 +751,14 @@ function drawBoard(){
         
     }
     
+    for(let i=0;i<boardFields.length;i++){
+        
+        ctx.beginPath();
+        ctx.arc(boardFields[i].xpos, boardFields[i].ypos, 10,  0, 2*Math.PI, true);
+        ctx.stroke();
+        
+    }
+    
     ctx.restore();
 
 }
@@ -752,9 +768,19 @@ function genBoard(){
     const canvas = document.querySelector("#canvas");
     ctx = canvas.getContext("2d");
     
-    ctx.clearRect(0,0,400,400);
+    let ptfieldcenterX = 29;
+    let ptfieldcenterY = 29;
     
+    for(let i=0;i<8;i++){
     
+        for(let j=0;j<8;j++){
+            
+            let field = new BoardField(ptfieldcenterX + j*58, ptfieldcenterY +  i*58);
+            boardFields.push(field);
+            
+        }
+        
+    }
     
     fetch("/rysunek.svg")
     .then((response)=>{
@@ -808,6 +834,8 @@ let vecfloat = {
 function redraw(){
     
     ctx.clearRect(0,0,400,400);
+    
+    drawBoard();
     
     for(let i=0;i<figures.length;i++){
         
@@ -893,10 +921,45 @@ window.onload = function(){
             var x_ = ev.clientX - rect.left;
             var y_ = ev.clientY - rect.top; 
             
+            /*
+                Tutaj zaimplementowane jest upuszczanie figury, naszym celem teraz jest aby figura wylądowała w centrum pola na szachownicy
+            */
             
+            let boardFieldSelected = null;
+            let mindist = 0;
             
-            figureFloating.posx += x_ - vecfloat.x;
-            figureFloating.posy += y_ - vecfloat.y;
+            for(let i =0;i<boardFields.length;i++){
+            
+                let a_ = (boardFields[i].xpos - (figureFloating.posx + (x_ - vecfloat.x))) * (boardFields[i].xpos - (figureFloating.posx + (x_ - vecfloat.x)));
+                let b_ = (boardFields[i].ypos - (figureFloating.posy + (y_ - vecfloat.y))) * (boardFields[i].ypos - (figureFloating.posy + (y_ - vecfloat.y)));
+                
+                let dist = Math.sqrt(a_+b_);
+                
+                if(dist<50 && (boardFieldSelected == null || dist<mindist)){
+                
+                    boardFieldSelected = boardFields[i];
+                    mindist = dist;
+                    
+                }
+                
+                
+            }
+            
+            if(boardFieldSelected != null){
+                
+                let vecx_ = figureFloating.posx + (x_ - vecfloat.x);
+                let vecy_ = figureFloating.posy + (y_ - vecfloat.y);
+                
+                //vecx_ = nowa pozycja figury
+                
+                // wektor od środka pola szachownicy do nowej pozycji wektora
+                
+                figureFloating.posx = vecx_ - (vecx_ - boardFieldSelected.xpos);
+                figureFloating.posy = vecy_ - (vecy_ - boardFieldSelected.ypos);
+                
+            }
+            
+            redraw();
             
             isfloating = false;
             figureFloating = null;
