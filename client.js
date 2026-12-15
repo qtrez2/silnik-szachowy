@@ -714,6 +714,38 @@ let queen1;
 
 let figures = [];
 
+function drawBoard(){
+    
+    let squaresize = 58;
+    
+    ctx.save();
+    
+    let isgreenfield = true;;
+    
+    for(let i=0;i<8;i++){
+        
+        isgreenfield = !isgreenfield;
+        
+        for(let j=0;j<8;j++){
+            
+            if(isgreenfield==false){
+                ctx.fillStyle = "white";
+            }
+            else{
+                ctx.fillStyle = "green"
+            }
+            
+            isgreenfield = !isgreenfield;
+            
+            ctx.fillRect(j*squaresize,i*squaresize,squaresize,squaresize);
+            
+        }
+        
+    }
+    
+    ctx.restore();
+
+}
 
 function genBoard(){
 
@@ -721,6 +753,8 @@ function genBoard(){
     ctx = canvas.getContext("2d");
     
     ctx.clearRect(0,0,400,400);
+    
+    
     
     fetch("/rysunek.svg")
     .then((response)=>{
@@ -794,6 +828,8 @@ window.onload = function(){
         if(isfloating){
             
             ctx.clearRect(0,0,400,400);
+            
+            drawBoard();
             
             for(let i=0;i<figures.length;i++){
                 
