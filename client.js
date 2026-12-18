@@ -363,7 +363,7 @@ function parse_d(str){
 }
 
 let ctx;
-function drawpoints(points, vec){
+function drawpoints(points, vec, color){
 
     ctx.beginPath();
 
@@ -399,6 +399,14 @@ function drawpoints(points, vec){
     }
 
     ctx.stroke();
+    if(color=="W"){
+        ctx.fillStyle="rgb(216, 216, 216)";
+    }
+    else if(color=="B"){
+        ctx.fillStyle="black";
+    }
+    
+    ctx.fill();
 
 }
 
@@ -565,7 +573,7 @@ function drawElement(element, vec={x: 0, y: 0}){
             
                 if(element.layerNode.childs[i].attributes[j].k == "d"){
                     let points = parse_d(element.layerNode.childs[i].attributes[j].v);
-                    drawpoints(points, {x: -element.ptcenter.x + element.posx + vec.x, y: -element.ptcenter.y + element.posy + vec.y});
+                    drawpoints(points, {x: -element.ptcenter.x + element.posx + vec.x, y: -element.ptcenter.y + element.posy + vec.y}, element.color);
                 }
                 
             }
@@ -615,7 +623,7 @@ function resolvecenter(element){
     return {x,y};
 }
 
-function Pawn(){
+function Pawn(color){
     
     this.layerNode = lookupSVG(SVGNode,"g","id", "pawn");
     this.ptcenter = resolvecenter(this);
@@ -623,6 +631,8 @@ function Pawn(){
     this.posx = 100;
     this.posy = 100;
     
+    this.color = color;
+    
     this.draw = function(){
         
         drawElement(this);
@@ -631,7 +641,7 @@ function Pawn(){
     
 }
 
-function Rock(){
+function Rock(color){
     
     this.layerNode = lookupSVG(SVGNode,"g","id","rock");
     this.ptcenter = resolvecenter(this);
@@ -639,6 +649,8 @@ function Rock(){
     this.posx = 0;
     this.posy = 0;
     
+    this.color = color;
+    
     this.draw = function(){
     
         drawElement(this);
@@ -647,7 +659,7 @@ function Rock(){
     
 }
 
-function Knight(){
+function Knight(color){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "knight");
     this.ptcenter = resolvecenter(this);
@@ -655,6 +667,8 @@ function Knight(){
     this.posx = 0;
     this.posy = 0;
     
+    this.color = color;
+    
     this.draw = function(){
         
         drawElement(this);
@@ -663,7 +677,7 @@ function Knight(){
     
 }
 
-function Bioshop(){
+function Bioshop(color){
 
     this.layerNode = lookupSVG(SVGNode, "g", "id", "bioshop");
     this.ptcenter = resolvecenter(this);
@@ -671,13 +685,15 @@ function Bioshop(){
     this.posx = 0;
     this.posy = 0;
     
+    this.color = color;
+    
     this.draw = function(){
         drawElement(this);
     }
     
 }
 
-function King(){
+function King(color){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "king");
     this.ptcenter = resolvecenter(this);
@@ -685,19 +701,23 @@ function King(){
     this.posx = 0;
     this.posy = 0;
     
+    this.color = color;
+    
     this.draw = function(){
         drawElement(this);
     }
     
 }
 
-function Queen(){
+function Queen(color){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "queen");
     this.ptcenter = resolvecenter(this);
     
     this.posx = 0;
     this.posy = 0;
+    
+    this.color = color;
     
     this.draw = function(){
         drawElement(this);
@@ -799,12 +819,12 @@ function genBoard(){
     })
     .then(()=>{
         
-        pawn1 = new Pawn();
-        rock1 = new Rock();
-        knight1 = new Knight();
-        bioshop1 = new Bioshop();
-        king1 = new King();
-        queen1 = new Queen();
+        pawn1 = new Pawn("B");
+        rock1 = new Rock("W");
+        knight1 = new Knight("w");
+        bioshop1 = new Bioshop("w");
+        king1 = new King("W");
+        queen1 = new Queen("W");
         
         figures.push(pawn1);
         figures.push(rock1);
