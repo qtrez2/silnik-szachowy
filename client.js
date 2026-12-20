@@ -623,7 +623,22 @@ function resolvecenter(element){
     return {x,y};
 }
 
-function Pawn(color){
+
+let boardFieldsObj = {
+};
+
+function transitionFigure(figure, newfield){
+    
+    if(boardFieldsObj[newfield]){
+    
+        figure.posx = boardFieldsObj[newfield].xpos;
+        figure.posy = boardFieldsObj[newfield].ypos;
+        
+    }
+    
+}
+
+function Pawn(color, field){
     
     this.layerNode = lookupSVG(SVGNode,"g","id", "pawn");
     this.ptcenter = resolvecenter(this);
@@ -633,6 +648,8 @@ function Pawn(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
         
         drawElement(this);
@@ -641,7 +658,7 @@ function Pawn(color){
     
 }
 
-function Rock(color){
+function Rock(color, field){
     
     this.layerNode = lookupSVG(SVGNode,"g","id","rock");
     this.ptcenter = resolvecenter(this);
@@ -651,6 +668,8 @@ function Rock(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
     
         drawElement(this);
@@ -659,7 +678,7 @@ function Rock(color){
     
 }
 
-function Knight(color){
+function Knight(color, field){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "knight");
     this.ptcenter = resolvecenter(this);
@@ -669,6 +688,8 @@ function Knight(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
         
         drawElement(this);
@@ -677,7 +698,7 @@ function Knight(color){
     
 }
 
-function Bioshop(color){
+function Bioshop(color, field){
 
     this.layerNode = lookupSVG(SVGNode, "g", "id", "bioshop");
     this.ptcenter = resolvecenter(this);
@@ -687,13 +708,15 @@ function Bioshop(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
         drawElement(this);
     }
     
 }
 
-function King(color){
+function King(color, field){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "king");
     this.ptcenter = resolvecenter(this);
@@ -703,13 +726,15 @@ function King(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
         drawElement(this);
     }
     
 }
 
-function Queen(color){
+function Queen(color, field){
     
     this.layerNode = lookupSVG(SVGNode, "g", "id", "queen");
     this.ptcenter = resolvecenter(this);
@@ -719,18 +744,27 @@ function Queen(color){
     
     this.color = color;
     
+    transitionFigure(this, field);
+    
     this.draw = function(){
         drawElement(this);
     }
 
 }
 
-let pawn1;
-let rock1;
-let knight1;
-let bioshop1;
+let pawn1, pawn2, pawn3, pawn4, pawn5, pawn6, pawn7, pawn8;
+let rock1, rock2;
+let knight1, knight2;
+let bioshop1, bioshop2;
 let king1;
 let queen1;
+
+let Bpawn1, Bpawn2, Bpawn3, Bpawn4, Bpawn5, Bpawn6, Bpawn7, Bpawn8;
+let Brock1, Brock2;
+let Bknight1, Bknight2;
+let Bbioshop1, Bbioshop2;
+let Bking1;
+let Bqueen1;
 
 let figures = [];
 let boardFields = [];
@@ -744,7 +778,7 @@ function BoardField(xpos, ypos){
 
 function drawBoard(){
     
-    let squaresize = 58;
+    let squaresize = 66;
     
     ctx.save();
     
@@ -788,23 +822,41 @@ function drawBoard(){
 
 }
 
+
 function genBoard(){
 
     const canvas = document.querySelector("#canvas");
     ctx = canvas.getContext("2d");
     
-    let ptfieldcenterX = 29;
-    let ptfieldcenterY = 29;
+    let ptfieldcenterX = 33;
+    let ptfieldcenterY = 33;
     
     for(let i=0;i<8;i++){
     
         for(let j=0;j<8;j++){
             
-            let field = new BoardField(ptfieldcenterX + j*58, ptfieldcenterY +  i*58);
+            let field = new BoardField(ptfieldcenterX + j*66, ptfieldcenterY +  i*66);
             boardFields.push(field);
             
         }
         
+    }
+    
+    let row = 8;
+    let column = 'A';
+    
+    for(let i=0;i<8;i++){
+        
+        column = 'A';
+        
+        for(let j=0;j<8;j++){
+        
+            boardFieldsObj[column+row] = boardFields[i*8 + j];
+            
+            column = String.fromCharCode(column.charCodeAt(0)+1);
+            
+        }
+        row--;
     }
     
     fetch("/rysunek.svg")
@@ -819,28 +871,88 @@ function genBoard(){
     })
     .then(()=>{
         
-        pawn1 = new Pawn("B");
-        rock1 = new Rock("W");
-        knight1 = new Knight("w");
-        bioshop1 = new Bioshop("w");
-        king1 = new King("W");
-        queen1 = new Queen("W");
+        pawn1 = new Pawn("W", "A2");
+        pawn2 = new Pawn("W", "B2");
+        pawn3 = new Pawn("W", "C2");
+        pawn4 = new Pawn("W", "D2");
+        pawn5 = new Pawn("W", "E2");
+        pawn6 = new Pawn("W", "F2");
+        pawn7 = new Pawn("W", "G2");
+        pawn8 = new Pawn("W", "H2");
+        
+        rock1 = new Rock("W", "A1");
+        rock2 = new Rock("W", "H1");
+        knight1 = new Knight("W", "B1");
+        knight2 = new Knight("W", "G1");
+        
+        bioshop1 = new Bioshop("W", "C1");
+        bioshop2 = new Bioshop("W", "F1");
+        
+        king1 = new King("W", "E1");
+        queen1 = new Queen("W", "D1");
+        
+        Bpawn1 = new Pawn("B", "A7");
+        Bpawn2 = new Pawn("B", "B7");
+        Bpawn3 = new Pawn("B", "C7");
+        Bpawn4 = new Pawn("B", "D7");
+        Bpawn5 = new Pawn("B", "E7");
+        Bpawn6 = new Pawn("B", "F7");
+        Bpawn7 = new Pawn("B", "G7");
+        Bpawn8 = new Pawn("B", "H7");
+        
+        Brock1 = new Rock("B", "A8");
+        Brock2 = new Rock("B", "H8");
+        Bknight1 = new Knight("B", "B8");
+        Bknight2 = new Knight("B", "G8");
+        
+        Bbioshop1 = new Bioshop("B", "C8");
+        Bbioshop2 = new Bioshop("B", "F8");
+        
+        Bking1 = new King("B", "E8");
+        Bqueen1 = new Queen("B", "D8");
         
         figures.push(pawn1);
+        figures.push(pawn2);
+        figures.push(pawn3);
+        figures.push(pawn4);
+        figures.push(pawn5);
+        figures.push(pawn6);
+        figures.push(pawn7);
+        figures.push(pawn8);
+        
         figures.push(rock1);
+        figures.push(rock2);
         figures.push(knight1);
+        figures.push(knight2);
+        
         figures.push(bioshop1);
+        figures.push(bioshop2);
+        
         figures.push(king1);
         figures.push(queen1);
         
+        
+        figures.push(Bpawn1);
+        figures.push(Bpawn2);
+        figures.push(Bpawn3);
+        figures.push(Bpawn4);
+        figures.push(Bpawn5);
+        figures.push(Bpawn6);
+        figures.push(Bpawn7);
+        figures.push(Bpawn8);
+        
+        figures.push(Brock1);
+        figures.push(Brock2);
+        figures.push(Bknight1);
+        figures.push(Bknight2);
+        
+        figures.push(Bbioshop1);
+        figures.push(Bbioshop2);
+        
+        figures.push(Bking1);
+        figures.push(Bqueen1);
         redraw();
     })
-    
-    let points = parse_d("M 24.9375 60.1667C 24.9375 53.0302 31.6667 53.8333 32.4475 42.75L 30.0833 42.75L 30.0833 41.1667L 33.6406 41.1667C 34.3703 37.9648 35.2292 33.8736 35.2292 28.5L 29.2917 28.5L 34.6833 25.8149C 33.3325 24.8043 32.4583 23.1917 32.4583 21.375C 32.4583 18.3144 34.9394 15.8333 38 15.8333C 41.0606 15.8333 43.5417 18.3144 43.5417 21.375C 43.5417 23.1917 42.6674 24.8043 41.3167 25.8149L 46.7083 28.5L 40.7708 28.5C 40.7708 33.8736 41.5941 37.9648 42.2676 41.1667L 45.9167 41.1667L 45.9167 42.75L 43.4298 42.75C 44.3333 53.8333 51.0625 53.0302 51.0625 60.1667L 24.9375 60.1667Z");
-    
-    
-    
-    console.log(points);
     
 }
 
