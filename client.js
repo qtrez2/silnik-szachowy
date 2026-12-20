@@ -627,6 +627,78 @@ function resolvecenter(element){
 let boardFieldsObj = {
 };
 
+function isLegalMove(figure,field){
+    
+    console.log(figure);
+    console.log(field);
+    
+    if(figure instanceof Pawn){
+        
+        let col = figure.field[0];
+        let row = figure.field[1];
+        
+        if(figure.dir=="T"){
+            
+            let islegaljump = false;
+            
+            if(row == parseInt(2)){
+                islegaljump = true;
+            }
+            
+            if(field.coord[0] == col){    
+                
+                if( (parseInt(field.coord[1]) == parseInt(row)+1) || (islegaljump==true && parseInt(field.coord[1]) == parseInt(row)+2)){
+                    
+                    let ok1 = false;
+                    let ok2 = false;
+                    
+                    if(parseInt(field.coord[1]) == parseInt(row)+1 && boardFieldsObj[col+parseInt(parseInt(row)+1)].figure == null){
+                        return true;
+                    }
+                    
+                    if(parseInt(field.coord[1]) == parseInt(row)+2 && boardFieldsObj[col+parseInt(parseInt(row)+2)].figure == null && boardFieldsObj[col+parseInt(parseInt(row)+1)].figure == null) {
+                        return true;
+                    }
+                    
+                }
+                
+            }
+            
+        }
+        
+        if(figure.dir=="D"){
+        
+            let islegaljump = false;
+            
+            if(row == parseInt(7)){
+                islegaljump = true;
+            }
+            
+            if(field.coord[0] == col){    
+                
+                if( (parseInt(field.coord[1]) == parseInt(row)-1) || (islegaljump==true && parseInt(field.coord[1]) == parseInt(row)-2)){
+                    
+                    let ok1 = false;
+                    let ok2 = false;
+                    
+                    if(parseInt(field.coord[1]) == parseInt(row)-1 && boardFieldsObj[col+parseInt(parseInt(row)-1)].figure == null){
+                        return true;
+                    }
+                    
+                    if(parseInt(field.coord[1]) == parseInt(row)-2 && boardFieldsObj[col+parseInt(parseInt(row)-2)].figure == null && boardFieldsObj[col+parseInt(parseInt(row)-1)].figure == null) {
+                        return true;
+                    }
+                    
+                }
+                
+            }
+            
+        }
+        
+    }
+    
+}
+
 function transitionFigure(figure, newfield){
     
     if(boardFieldsObj[newfield]){
@@ -634,6 +706,14 @@ function transitionFigure(figure, newfield){
         figure.posx = boardFieldsObj[newfield].xpos;
         figure.posy = boardFieldsObj[newfield].ypos;
         
+        if(figure.field != null){
+            boardFieldsObj[figure.field].figure = null;
+        }
+        
+        figure.field = newfield;
+        boardFieldsObj[newfield].figure = figure;
+        
+        console.log(figure);
     }
     
 }
@@ -649,6 +729,13 @@ function Pawn(color, field){
     this.color = color;
     
     transitionFigure(this, field);
+    
+    if(field[1] == '2'){
+        this.dir = "T";
+    }
+    else{
+        this.dir = "D";
+    }
     
     this.draw = function(){
         
@@ -774,6 +861,8 @@ function BoardField(xpos, ypos){
     this.xpos = xpos;
     this.ypos = ypos;
     
+    this.figure = null;
+    
 }
 
 function drawBoard(){
@@ -852,6 +941,7 @@ function genBoard(){
         for(let j=0;j<8;j++){
         
             boardFieldsObj[column+row] = boardFields[i*8 + j];
+            boardFields[i*8 + j].coord = column+row;
             
             column = String.fromCharCode(column.charCodeAt(0)+1);
             
@@ -1079,15 +1169,24 @@ window.onload = function(){
             
             if(boardFieldSelected != null){
                 
-                let vecx_ = figureFloating.posx + (x_ - vecfloat.x);
-                let vecy_ = figureFloating.posy + (y_ - vecfloat.y);
+                let ok = isLegalMove(figureFloating, boardFieldSelected)
                 
-                //vecx_ = nowa pozycja figury
+                console.log(ok);
                 
-                // wektor od środka pola szachownicy do nowej pozycji wektora
-                
-                figureFloating.posx = vecx_ - (vecx_ - boardFieldSelected.xpos);
-                figureFloating.posy = vecy_ - (vecy_ - boardFieldSelected.ypos);
+                if(ok==true){
+                    let vecx_ = figureFloating.posx + (x_ - vecfloat.x);
+                    let vecy_ = figureFloating.posy + (y_ - vecfloat.y);
+                    
+                    //vecx_ = nowa pozycja figury
+                    
+                    // wektor od środka pola szachownicy do nowej pozycji wektora
+                    
+                    figureFloating.posx = vecx_ - (vecx_ - boardFieldSelected.xpos);
+                    figureFloating.posy = vecy_ - (vecy_ - boardFieldSelected.ypos);
+                    
+                    transitionFigure(figureFloating, boardFieldSelected.coord);
+                    
+                }
                 
             }
             
