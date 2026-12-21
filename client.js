@@ -627,6 +627,21 @@ function resolvecenter(element){
 let boardFieldsObj = {
 };
 
+function killFigure(figure){
+    let k = -1;
+    for(let i=0;i<figures.length;i++){
+        if(figure==figures[i]){
+            k = i;
+        }
+    }
+    if(k!=-1){
+        figures.splice(k,1);
+    }
+    
+    figure.field.figure=null;
+    
+}
+
 function isLegalMove(figure,field){
     
     console.log(figure);
@@ -649,9 +664,6 @@ function isLegalMove(figure,field){
                 
                 if( (parseInt(field.coord[1]) == parseInt(row)+1) || (islegaljump==true && parseInt(field.coord[1]) == parseInt(row)+2)){
                     
-                    let ok1 = false;
-                    let ok2 = false;
-                    
                     if(parseInt(field.coord[1]) == parseInt(row)+1 && boardFieldsObj[col+parseInt(parseInt(row)+1)].figure == null){
                         return true;
                     }
@@ -660,6 +672,16 @@ function isLegalMove(figure,field){
                         return true;
                     }
                     
+                }
+                
+            }
+            if( parseInt(field.coord[1]) == parseInt(row)+1 && (String.fromCharCode(col.charCodeAt(0)+1) == field.coord[0] || String.fromCharCode(col.charCodeAt(0)-1) == field.coord[0])){
+                
+                if(field.figure!=null && field.figure.color != figure.color){
+                    
+                    killFigure(field.figure);
+                    
+                    return true;
                 }
                 
             }
@@ -678,9 +700,6 @@ function isLegalMove(figure,field){
                 
                 if( (parseInt(field.coord[1]) == parseInt(row)-1) || (islegaljump==true && parseInt(field.coord[1]) == parseInt(row)-2)){
                     
-                    let ok1 = false;
-                    let ok2 = false;
-                    
                     if(parseInt(field.coord[1]) == parseInt(row)-1 && boardFieldsObj[col+parseInt(parseInt(row)-1)].figure == null){
                         return true;
                     }
@@ -689,6 +708,16 @@ function isLegalMove(figure,field){
                         return true;
                     }
                     
+                }
+                
+            }
+            if( parseInt(field.coord[1]) == parseInt(row)-1 && (String.fromCharCode(col.charCodeAt(0)+1) == field.coord[0] || String.fromCharCode(col.charCodeAt(0)-1) == field.coord[0])){
+                
+                if(field.figure!=null && field.figure.color != figure.color){
+                    
+                    killFigure(field.figure);
+                    
+                    return true;
                 }
                 
             }
