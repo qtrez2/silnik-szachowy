@@ -726,6 +726,105 @@ function isLegalMove(figure,field){
         
     }
     
+    if(figure instanceof Rock){
+        
+        let col = figure.field[0];
+        let row = figure.field[1];
+        
+        if(field.coord[0] == col){
+            
+            let step;
+            
+            let row_ = parseInt(field.coord[1]);
+            
+            if(row_<parseInt(row)){
+                step = -1;
+            }
+            else{
+                step = 1;
+            }
+            
+            row = parseInt(row)+step;
+            
+            let ok = true;
+            
+            while(row!=row_){
+                
+                console.log(col+row);
+                
+                if(boardFieldsObj[col+row].figure != null){
+                    ok = false;
+                    break;
+                }
+                
+                row+=step;
+            }
+            
+            if(ok==true && boardFieldsObj[col+row].figure != null){
+                
+                if(boardFieldsObj[col+row].figure.color != figure.color){
+                    
+                    killFigure(boardFieldsObj[col+row].figure);
+                    
+                }
+                else{
+                    ok = false;
+                }
+            
+            }
+            
+            if(ok==true){
+                return true;
+            }
+            
+        }
+        
+        if(field.coord[1] == row){
+            
+            let step;
+            
+            if(col.charCodeAt(0)>field.coord[0].charCodeAt(0)){
+                step=-1;
+            }
+            else{
+                step=1;
+            }
+            
+            col = String.fromCharCode( col.charCodeAt(0)+step );
+            
+            let ok = true;
+            
+            while(field.coord[0] != col){
+                
+                if(boardFieldsObj[col+row].figure != null){
+                    ok = false;
+                    break;
+                }
+                
+                col = String.fromCharCode( col.charCodeAt(0)+step );
+            }
+            
+            if(ok==true && boardFieldsObj[col+row].figure != null){
+                
+                if(boardFieldsObj[col+row].figure.color != figure.color){
+                    
+                    killFigure(boardFieldsObj[col+row].figure);
+                    
+                }
+                else{
+                    ok = false;
+                }
+                
+            }
+            
+            if(ok==true){
+                return true;
+            }
+            
+        }
+        
+    }
+    
 }
 
 function transitionFigure(figure, newfield){
