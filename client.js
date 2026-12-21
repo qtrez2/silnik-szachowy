@@ -825,6 +825,149 @@ function isLegalMove(figure,field){
         
     }
     
+    if(figure instanceof Bioshop){
+        
+        let col = figure.field[0];
+        let row = figure.field[1];
+        
+        let col_ = col;
+        let row_ = row;
+        
+        let ok = false;
+        
+        while(true){
+            
+            col_ = String.fromCharCode(col_.charCodeAt(0)+1);
+            row_ = parseInt(row_)+1;
+            
+            if(boardFieldsObj[col_ + row_]==undefined){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color == figure.color){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color != figure.color){
+                
+                if(field.coord == col_ + row_){
+                    killFigure(boardFieldsObj[col_ + row_].figure)
+                    ok = true;
+                    break;
+                }
+                else{
+                    break;
+                }
+                
+            }
+            
+            if(field.coord == col_ + row_){
+                ok = true;
+                break;
+            }
+            
+        }
+        
+        col_ = col;
+        row_ = row;
+        while(ok==false){
+            
+            col_ = String.fromCharCode(col_.charCodeAt(0)-1);
+            row_ = parseInt(row_)+1;
+            
+            if(boardFieldsObj[col_ + row_]==undefined){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color == figure.color){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color != figure.color){
+                
+                if(field.coord == col_ + row_){
+                    killFigure(boardFieldsObj[col_ + row_].figure);
+                    ok = true;
+                    break;
+                }
+                else{
+                    break;
+                }
+                
+            }
+            
+            if(field.coord == col_ + row_){
+                ok = true;
+                break;
+            }
+            
+        }
+        
+        col_ = col;
+        row_ = row;
+        while(ok==false){
+            
+            col_ = String.fromCharCode(col_.charCodeAt(0)+1);
+            row_ = parseInt(row_)-1;
+            
+            if(boardFieldsObj[col_ + row_]==undefined){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color == figure.color){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color != figure.color){
+                
+                if(field.coord == col_ + row_){
+                    killFigure(boardFieldsObj[col_ + row_].figure);
+                    ok = true;
+                    break;
+                }
+                else{
+                    break;
+                }
+                
+            }
+            
+            if(field.coord == col_ + row_){
+                ok = true;
+                break;
+            }
+            
+        }
+        
+        col_ = col;
+        row_ = row;
+        while(ok==false){
+            
+            col_ = String.fromCharCode(col_.charCodeAt(0)-1);
+            row_ = parseInt(row_)-1;
+            
+            if(boardFieldsObj[col_ + row_]==undefined){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color == figure.color){
+                break;
+            }
+            if(boardFieldsObj[col_ + row_].figure != null && boardFieldsObj[col_ + row_].figure.color != figure.color){
+                
+                if(field.coord == col_ + row_){
+                    killFigure(boardFieldsObj[col_ + row_].figure);
+                    ok = true;
+                    break;
+                }
+                else{
+                    break;
+                }
+                
+            }
+            
+            if(field.coord == col_ + row_){
+                ok = true;
+                break;
+            }
+            
+        }
+        
+        return ok;
+    }
+    
 }
 
 function transitionFigure(figure, newfield){
