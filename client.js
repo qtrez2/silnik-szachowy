@@ -968,6 +968,158 @@ function isLegalMove(figure,field){
         return ok;
     }
     
+    if(figure instanceof Knight){
+        
+        let col = figure.field[0];
+        let row = figure.field[1];
+        
+        let col_ = col;
+        let row_ = row;
+        
+        row_= parseInt(row_) + 2;
+        col_ = String.fromCharCode(col_.charCodeAt(0)-1);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) + 2;
+        col_ = String.fromCharCode(col_.charCodeAt(0)+1);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) - 2;
+        col_ = String.fromCharCode(col_.charCodeAt(0)+1);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) - 2;
+        col_ = String.fromCharCode(col_.charCodeAt(0)-1);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) + 1;
+        col_ = String.fromCharCode(col_.charCodeAt(0)-2);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) - 1;
+        col_ = String.fromCharCode(col_.charCodeAt(0)-2);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) - 1;
+        col_ = String.fromCharCode(col_.charCodeAt(0)+2);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+        col_ = col;
+        row_ = row;
+        
+        row_= parseInt(row_) + 1;
+        col_ = String.fromCharCode(col_.charCodeAt(0)+2);
+        
+        if(col_+row_ == field.coord){
+            
+            if(field.figure==null){
+                return true;
+            }
+            if(field.figure!=null && field.figure.color != figure.color){
+                
+                killFigure(field.figure);
+                return true;
+            }
+        }
+        
+    }
+    
 }
 
 function transitionFigure(figure, newfield){
